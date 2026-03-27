@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevCity API Test</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+    }
+    .container {
+      background: white;
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #667eea;
+      margin-top: 0;
+    }
+    .status {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .status-card {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+    }
+    .status-card h3 {
+      margin: 0 0 10px 0;
+      color: #333;
+    }
+    .status-card code {
+      background: #eee;
+      padding: 5px 10px;
+      border-radius: 4px;
+      display: block;
+      margin: 10px 0;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 10px 20px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #764ba2;
+    }
+    #response {
+      background: #f0f0f0;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+    }
+    .success { color: #28a745; }
+    .error { color: #dc3545; }
+    .info { color: #667eea; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚀 DevCity API Test Console</h1>
+    
+    <div class="status">
+      <div class="status-card">
+        <h3>📊 Server Status</h3>
+        <p id="serverStatus" class="info">Checking...</p>
+        <button onclick="checkHealth()">Check Health</button>
+      </div>
+      
+      <div class="status-card">
+        <h3>👤 Developer ID</h3>
+        <input type="text" id="developerId" placeholder="Will be set after registration" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ddd;">
+      </div>
+      
+      <div class="status-card">
+        <h3>⚙️ API Base URL</h3>
+        <code>http://localhost:5000/api</code>
+        <button onclick="copyToClipboard()">Copy</button>
+      </div>
+    </div>
+
+    <h2>Test Endpoints</h2>
+    <div class="btn-group">
+      <button onclick="testRegister()">1️⃣ Register Developer</button>
+      <button onclick="testGetProfile()">2️⃣ Get Profile</button>
+      <button onclick="testGetStats()">3️⃣ Get Stats</button>
+      <button onclick="testGetBuildings()">4️⃣ Get Buildings</button>
+      <button onclick="testFetchData()">5️⃣ Fetch Data</button>
+      <button onclick="testGetHistory()">6️⃣ Get History</button>
+      <button onclick="testUpdateProfile()">7️⃣ Update Profile</button>
+      <button onclick="testCheckDataStatus()">8️⃣ Check Data Status</button>
+      <button onclick="testUpgradeBuilding()">9️⃣ Upgrade Building</button>
+      <button onclick="clearResponse()">🧹 Clear</button>
+    </div>
+
+    <h2>Response</h2>
+    <div id="response">Ready for testing...</div>
+  </div>
+
+  <script>
+    const BASE_URL = 'http://localhost:5000/api';
+    let selectedDeveloperId = null;
+
+    function log(message, type = 'info') {
+      const response = document.getElementById('response');
+      const timestamp = new Date().toLocaleTimeString();
+      const className = type; // 'success', 'error', 'info'
+      response.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+      response.scrollTop = response.scrollHeight;
+    }
+
+    function clearResponse() {
+      document.getElementById('response').innerHTML = '';
+    }
+
+    function copyToClipboard() {
+      navigator.clipboard.writeText(BASE_URL);
+      log('✅ Copied to clipboard!', 'success');
+    }
+
+    async function checkHealth() {
+      try {
+        const response = await fetch(`http://localhost:5000/health`);
+        const data = await response.json();
+        document.getElementById('serverStatus').innerHTML = `<span class="success">✅ ${data.message}</span>`;
+        log(`✅ Server is healthy: ${data.message}`, 'success');
+      } catch (error) {
+        document.getElementById('serverStatus').innerHTML = `<span class="error">❌ Server unreachable</span>`;
+        log(`❌ Server error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testRegister() {
+      try {
+        const userId = `test_${Date.now()}`;
+        const body = {
+          userId,
+          github_username: 'octocat',
+          leetcode_username: 'user1'
+        };
+        
+        log(`📝 Registering developer: ${userId}...`, 'info');
+        const response = await fetch(`${BASE_URL}/developers/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          selectedDeveloperId = data.developer._id;
+          document.getElementById('developerId').value = selectedDeveloperId;
+          log(`✅ Developer registered!\n${JSON.stringify(data, null, 2)}`, 'success');
+        } else {
+          log(`❌ Registration failed: ${data.error}`, 'error');
+        }
+      } catch (error) {
+        log(`❌ Error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testGetProfile() {
+      if (!selectedDeveloperId) {
+        log('⚠️ Please register first!', 'error');
+        return;
+      }
+      
+      try {
+        log(`📊 Fetching profile for ${selectedDeveloperId}...`, 'info');
+        const response = await fetch(`${BASE_URL}/developers/${selectedDeveloperId}`);
+        const data = await response.json();
+        log(`✅ Profile fetched!\n${JSON.stringify(data, null, 2)}`, 'success');
+      } catch (error) {
+        log(`❌ Error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testGetStats() {
+      if (!selectedDeveloperId) {
+        log('⚠️ Please register first!', 'error');
+        return;
+      }
+      
+      try {
+        log(`📈 Fetching stats...`, 'info');
+        const response = await fetch(`${BASE_URL}/developers/${selectedDeveloperId}/stats`);
+        const data = await response.json();
+        log(`✅ Stats fetched!\n${JSON.stringify(data, null, 2)}`, 'success');
+      } catch (error) {
+        log(`❌ Error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testGetBuildings() {
+      if (!selectedDeveloperId) {
+        log('⚠️ Please register first!', 'error');
+        return;
+      }
+      
+      try {
+        log(`🏗️  Fetching buildings...`, 'info');
+        const response = await fetch(`${BASE_URL}/developers/${selectedDeveloperId}/buildings`);
+        const data = await response.json();
+        log(`✅ Buildings fetched!\n${JSON.stringify(data, null, 2)}`, 'success');
+      } catch (error) {
+        log(`❌ Error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testFetchData() {
+      if (!selectedDeveloperId) {
+        log('⚠️ Please register first!', 'error');
+        return;
+      }
+      
+      try {
+        log(`🔄 Fetching data from GitHub & LeetCode (this may take a few seconds)...`, 'info');
+        const response = await fetch(`${BASE_URL}/developers/${selectedDeveloperId}/fetch-data`, {
+          method: 'POST'
+        });
+        const data = await response.json();
+        log(`✅ Data fetched!\n${JSON.stringify(data, null, 2)}`, 'success');
+      } catch (error) {
+        log(`❌ Error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testGetHistory() {
+      if (!selectedDeveloperId) {
+        log('⚠️ Please register first!', 'error');
+        return;
+      }
+      
+      try {
+        log(`📜 Fetching update history...`, 'info');
+        const response = await fetch(`${BASE_URL}/developers/${selectedDeveloperId}/history`);
+        const data = await response.json();
+        log(`✅ History fetched!\n${JSON.stringify(data, null, 2)}`, 'success');
+      } catch (error) {
+        log(`❌ Error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testUpdateProfile() {
+      if (!selectedDeveloperId) {
+        log('⚠️ Please register first!', 'error');
+        return;
+      }
+      
+      try {
+        const body = {
+          fullName: 'Test Developer',
+          bio: 'Testing DevCity API',
+          location: 'Earth',
+          website: 'https://example.com'
+        };
+        
+        log(`📝 Updating profile...`, 'info');
+        const response = await fetch(`${BASE_URL}/developers/${selectedDeveloperId}/profile`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        
+        const data = await response.json();
+        log(`✅ Profile updated!\n${JSON.stringify(data, null, 2)}`, 'success');
+      } catch (error) {
+        log(`❌ Error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testCheckDataStatus() {
+      if (!selectedDeveloperId) {
+        log('⚠️ Please register first!', 'error');
+        return;
+      }
+      
+      try {
+        log(`✅ Checking data status...`, 'info');
+        const response = await fetch(`${BASE_URL}/developers/${selectedDeveloperId}/data-status`);
+        const data = await response.json();
+        log(`✅ Status checked!\n${JSON.stringify(data, null, 2)}`, 'success');
+      } catch (error) {
+        log(`❌ Error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testUpgradeBuilding() {
+      if (!selectedDeveloperId) {
+        log('⚠️ Please register first!', 'error');
+        return;
+      }
+      
+      try {
+        const body = { newLevel: 1 };
+        
+        log(`🏗️  Upgrading building: code_factory...`, 'info');
+        const response = await fetch(`${BASE_URL}/developers/${selectedDeveloperId}/buildings/code_factory/upgrade`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        
+        const data = await response.json();
+        log(`✅ Building upgraded!\n${JSON.stringify(data, null, 2)}`, 'success');
+      } catch (error) {
+        log(`❌ Error: ${error.message}`, 'error');
+      }
+    }
+
+    // Initial health check
+    window.onload = checkHealth;
+  </script>
+</body>
+</html>
