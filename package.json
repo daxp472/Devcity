@@ -1,0 +1,58 @@
+{
+  "name": "devcity",
+  "version": "1.0.0",
+  "description": "A Multi-Platform Developer Progression System with 3D World Map Visualization",
+  "main": "backend/server.js",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "start": "npm run backend:start",
+    "dev": "concurrently \"npm run backend:dev\" \"npm run frontend:dev\"",
+    "backend:start": "cd backend && npm start",
+    "backend:dev": "cd backend && npm run dev",
+    "backend:test": "cd backend && npm test",
+    "frontend:dev": "cd frontend && npm run dev",
+    "frontend:build": "cd frontend && npm run build",
+    "frontend:preview": "cd frontend && npm run preview",
+    "frontend:test": "cd frontend && npm test",
+    "test": "npm run backend:test && npm run frontend:test",
+    "build": "npm run frontend:build",
+    "setup": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "clean": "rimraf node_modules backend/node_modules frontend/node_modules",
+    "lint": "npm run backend:lint && npm run frontend:lint",
+    "backend:lint": "cd backend && npm run lint --if-present",
+    "frontend:lint": "cd frontend && npm run lint --if-present"
+  },
+  "keywords": [
+    "developer",
+    "progression",
+    "gamification",
+    "platform",
+    "github",
+    "leetcode",
+    "hackerrank",
+    "stackoverflow",
+    "3d-visualization",
+    "world-map"
+  ],
+  "author": "DevCity Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.0.0",
+    "rimraf": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/devcity.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/devcity/issues"
+  },
+  "homepage": "https://github.com/yourusername/devcity#readme"
+}
